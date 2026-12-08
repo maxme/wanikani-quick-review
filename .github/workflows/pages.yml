@@ -20,7 +20,10 @@ jobs:
 
   deploy:
     needs: test
+    # Job permissions replace the workflow ones: deploy-pages needs to read the artifact (contents, actions).
     permissions:
+      contents: read
+      actions: read
       pages: write
       id-token: write
     environment:
