@@ -1,0 +1,11 @@
+{
+  "name": "wanikani-quick-review",
+  "private": true,
+  "description": "Static review list for WaniKani. No build step and no dependency: this file only runs the tests.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "check": "for f in js/*.js sw.js; do node --check \"$f\" || exit 1; done"
+  },
+  "license": "GPL-3.0-only"
+}

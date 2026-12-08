@@ -7,6 +7,12 @@
   <title>WaniKani Quick Review</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <!-- Installable app (PWA): manifest, colours of the browser bar. The service worker is registered in js/main.js. -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#f5f4f0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#161618" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="WK Review">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- One Japanese font on every device; the system fonts stay as fallbacks. -->
@@ -97,7 +103,7 @@
         <div class="toolbar-row">
           <span id="count" class="count" aria-live="polite"></span>
           <div class="actions">
-            <button id="study" class="primary small" type="button" title="Study one card at a time">Study</button>
+            <button id="study" class="primary small" type="button" title="Study or quiz, one card at a time" aria-haspopup="menu">Study ▾</button>
             <label class="sort" title="Order">
               <span aria-hidden="true">⇅</span><span id="sort-label" class="sort-label">Level</span>
               <select id="sort" aria-label="Order"></select>
@@ -126,7 +132,7 @@
     </section>
 
     <p id="message" class="status" role="status" aria-live="polite"></p>
-    <p class="hint keys-hint">Keys: ↑ ↓ move between cards, Space reveals. In Study: Space, ← or → reveals; then 1 or ← “didn’t know”, 2 or → “knew it”; Esc closes.</p>
+    <p class="hint keys-hint">Keys: ↑ ↓ move between cards, Space reveals. In Study: Space, ← or → reveals; then 1 or ← “didn’t know”, 2 or → “knew it”. In the recall quiz: 1–4 picks, 0 “don’t know”, Space next. Esc closes.</p>
   </main>
 
   <!-- Study mode: one card at a time over the current list. -->
@@ -145,6 +151,19 @@
     <div id="study-buttons" class="study-buttons"></div>
   </div>
 
-  <script src="app.js"></script>
+  <!-- Recall quiz: meaning → Japanese, four choices. -->
+  <div id="quiz-view" class="study quiz" role="dialog" aria-modal="true" aria-label="Recall quiz" tabindex="-1" hidden>
+    <div class="study-top">
+      <span id="quiz-progress" class="study-progress"></span>
+      <div class="study-top-actions">
+        <button id="quiz-close" class="icon-btn" type="button" title="Close (Esc)" aria-label="Close">✕</button>
+      </div>
+    </div>
+    <div class="progress"><div id="quiz-bar" class="progress-fill"></div></div>
+    <div id="quiz-stage" class="study-stage"></div>
+    <div id="quiz-buttons" class="study-buttons"></div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

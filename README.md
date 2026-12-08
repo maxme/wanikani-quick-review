@@ -2,7 +2,8 @@
 
 A fast, no-install review list for your [WaniKani](https://www.wanikani.com/) radicals, kanji and vocabulary.
 Each card shows the Japanese; tap it to reveal the meaning and reading. Filter by your mistakes, leeches, SRS stage,
-JLPT level or frequency, then go through the list or study it one card at a time.
+JLPT level or frequency, then go through the list, study it one card at a time, or take a recall quiz.
+It can be installed on a phone or computer and opens offline.
 
 **Open it: <https://maxme.github.io/wanikani-quick-review/>** — all you need is a WaniKani API token.
 
@@ -18,6 +19,8 @@ API and never writes to it: your reviews and SRS progress are left untouched.
 - Vocabulary audio (WaniKani's recordings) plays when a card is revealed (can be turned off), with buttons to replay
   it and switch voice actor. Kanji have no recording on WaniKani, so they have no audio.
 - Each card shows its level, JLPT level, SRS stage and, once missed, its number of misses and overall % correct.
+- **Look-alike kanji**: a revealed kanji lists the kanji WaniKani says look like it, with their meaning
+  (絡: *looks like 格 Status · 結 Bind · 続 Continue…*), to tell apart the ones you confuse.
 - Compact view, one to three columns depending on the screen, light and dark themes, 1,000 items per page.
 - Keyboard: ↑/↓ (or k/j) to move between cards, Space or Enter to reveal.
 
@@ -50,6 +53,16 @@ With **Timed** (a button in the study view, or T), each card gets 10 seconds; a 
 The choice is remembered. It is only available during a study.
 These answers are only for you: nothing is sent to WaniKani.
 
+**Recall quiz** (the other way round, *Study ▾ → Recall quiz*): it shows the meaning, and you pick the Japanese among
+four choices (1–4, or 0 for *Don't know*). The wrong choices are the look-alike kanji first, then words sharing a kanji,
+then items of the same type and a close level, never one with the same meaning. So it trains the confusions, and it
+is graded by your choice rather than by yourself. After each answer, every choice shows its meaning and reading.
+The results list the missed items with what you chose instead.
+
+**Install and offline**: the site is a PWA. Install it from the browser (*Add to Home Screen* on iOS, *Install app* on
+Android and desktop Chrome or Edge) and it opens like an app, also without a network, with the data saved in the
+browser. Audio needs a network.
+
 ## Privacy and API use
 
 - The **API token** is stored in your browser (`localStorage`) and only sent to `api.wanikani.com`. A read-only token
@@ -57,6 +70,7 @@ These answers are only for you: nothing is sent to WaniKani.
 - Your **data** (subjects, assignments, review statistics) is cached in your browser (IndexedDB and `localStorage`),
   so later visits only ask WaniKani for what changed since the last one, usually three small requests.
   *Sign out* clears this cache too.
+- The service worker only caches the site's own files and the font; it never sees the API requests.
 - No analytics, no tracking, no server of its own. Besides the WaniKani API, the page loads the Noto Sans JP font from
   Google Fonts and its own static files from GitHub Pages; audio files and radical images come from WaniKani
   (`files.wanikani.com`).
@@ -75,7 +89,7 @@ so recent mistakes are deduced from the review statistics:
   used by the community *Leech Training* script: for the meaning and the reading,
   `incorrect / current_streak ^ 1.5`, keeping the higher one. It is high for items missed often *and* recently.
   The overall % correct is not used, as it stays between 80% and 90% for almost every item once an account has
-  many reviews. The thresholds are at the top of `app.js`.
+  many reviews. The thresholds are in `js/config.js`.
 - **Never missed**: answered at least once, never wrong.
 
 ## JLPT, frequency and school grade
@@ -106,14 +120,24 @@ WANIKANI_TOKEN=your-token python3 scripts/build_japanese_data.py
 
 ```text
 index.html                      the page
-app.js                          all the logic (API, cache, filters, cards, study mode)
 styles.css                      styles, light and dark themes
+js/main.js                      entry point: the list, filters, orders, loading, events
+js/model.js                     pure logic (no DOM): subjects, statistics, leeches, filters, orders, quiz choices
+js/config.js                    constants (thresholds, storage keys, labels)
+js/api.js                       WaniKani API calls and incremental sync
+js/storage.js                   localStorage and IndexedDB
+js/ui.js                        shared state and DOM helpers
+js/cards.js                     card parts (Japanese tile, answer, look-alikes)
+js/study.js, js/quiz.js         study mode and recall quiz
+sw.js, manifest.webmanifest     offline support and installation (PWA)
 data/japanese.json              JLPT, frequency and grade data (generated)
 scripts/build_japanese_data.py  builds data/japanese.json
-.github/workflows/pages.yml     deploys to GitHub Pages
+tests/                          tests (Node's built-in test runner)
+.github/workflows/              tests on every push, and deployment to GitHub Pages
 ```
 
-There is no build step or dependency. Serve the folder with any static server, for example:
+There is no build step and no dependency: the browser loads the ES modules as they are. Serve the folder with any
+static server (ES modules and the service worker do not work from `file://`):
 
 ```bash
 python3 -m http.server 8000
@@ -121,8 +145,20 @@ python3 -m http.server 8000
 
 then open <http://localhost:8000>.
 
-Every push to `main` deploys the site with GitHub Actions (*Settings → Pages → Source: GitHub Actions*). Only the files
-the site uses are published.
+Tests need Node 20 or later, nothing to install:
+
+```bash
+npm test
+```
+
+They cover the logic of `js/model.js` (miss deduction, leech score, filters and their counts, orders, quiz choices,
+migration of old preferences) and the consistency of the site files (every module cached by the service worker and
+published, every element the scripts look up present in the page). `npm run check` checks the syntax of every script.
+
+GitHub Actions runs them on every push and pull request. A push to `main` deploys the site to GitHub Pages
+(*Settings → Pages → Source: GitHub Actions*) only when they pass, and only the files the site uses are published.
+When you add a file to the site, add it to `APP_FILES` in `sw.js` (and bump `CACHE`) and to the copy step of
+`pages.yml`: the tests fail otherwise.
 
 ## Known limits
 

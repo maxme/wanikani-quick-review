@@ -8,15 +8,21 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
+  # The site is only deployed when the tests pass.
+  test:
+    uses: ./.github/workflows/ci.yml
+
   deploy:
+    needs: test
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -24,11 +30,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-      # Publish only the files the site uses (not the README, scripts or workflows).
+      # Publish only the files the site uses (not the README, tests, scripts or workflows).
+      # tests/site.test.js checks that this list covers what the service worker caches.
       - name: Collect the site files
         run: |
           mkdir _site
-          cp -r index.html app.js styles.css favicon.svg apple-touch-icon.png data _site/
+          cp -r index.html styles.css sw.js manifest.webmanifest favicon.svg apple-touch-icon.png icons js data _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

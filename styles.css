@@ -802,3 +802,98 @@ label.sort select {
   .toolbar .actions { gap: 0.2rem; }
   .toolbar .icon-btn, .toolbar label.sort { width: 1.8rem; min-width: 1.8rem; height: 1.8rem; font-size: 0.9rem; }
 }
+
+/* ---------- Look-alike kanji, on a revealed kanji ---------- */
+.similar-line {
+  font-size: 0.82rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.similar-line .label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-right: 0.35rem;
+}
+.similar-line .jp { font-family: var(--glyph-font); font-size: 0.98rem; color: var(--text); }
+.similar-line .sep { margin: 0 0.4rem; }
+body.compact .similar-line { display: none; }
+.study-card .similar-line, .study-missed .similar-line { white-space: normal; }
+
+/* ---------- Menu (Study ▾) ---------- */
+.menu {
+  position: fixed;
+  z-index: 20;
+  display: grid;
+  min-width: 15rem;
+  padding: 0.3rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.15);
+}
+.menu-item {
+  display: grid;
+  gap: 0.1rem;
+  text-align: left;
+  border: 0;
+  border-radius: 7px;
+  padding: 0.5rem 0.7rem;
+  background: transparent;
+}
+.menu-item:hover, .menu-item:focus-visible { background: var(--bg); outline: none; }
+.menu-label { font-weight: 600; }
+.menu-hint { font-size: 0.8rem; color: var(--muted); }
+
+/* ---------- Recall quiz ---------- */
+.quiz-card {
+  width: min(100%, 34rem);
+  display: grid;
+  gap: 1rem;
+}
+.quiz-prompt {
+  --type-color: var(--radical);
+  text-align: center;
+  padding: 1rem 1.2rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--type-color);
+  border-radius: 14px;
+}
+.quiz-prompt.type-kanji, .quiz-choice.type-kanji { --type-color: var(--kanji); }
+.quiz-prompt.type-vocabulary, .quiz-choice.type-vocabulary { --type-color: var(--vocab); }
+.quiz-kind { font-size: 0.8rem; color: var(--muted); }
+.quiz-meaning { font-size: 1.6rem; font-weight: 700; line-height: 1.25; margin-top: 0.2rem; }
+.quiz-others { color: var(--muted); margin-top: 0.2rem; }
+.quiz-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+.quiz-choice {
+  --type-color: var(--radical);
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.2rem;
+  min-height: 6.5rem;
+  padding: 0.6rem;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--type-color) 10%, var(--panel));
+}
+.quiz-choice:hover:not(.right):not(.wrong) { border-color: var(--type-color); }
+.quiz-choice kbd { position: absolute; top: 0.4rem; left: 0.5rem; margin: 0; }
+.quiz-glyph .glyph { font-size: clamp(1.6rem, 7vw, 2.3rem); }
+.quiz-glyph img { width: 2.4rem; height: 2.4rem; filter: var(--img-filter); }
+.quiz-choice-answer { display: grid; justify-items: center; font-size: 0.82rem; line-height: 1.3; }
+.quiz-choice-meaning { font-weight: 600; }
+.quiz-choice-reading { font-family: var(--glyph-font); color: var(--muted); }
+.quiz-choice.right { border-color: #2f9e5b; background: color-mix(in srgb, #2f9e5b 18%, var(--panel)); }
+.quiz-choice.wrong { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 15%, var(--panel)); }
+.quiz-chose { margin: 0.2rem 0 0.4rem; font-size: 0.85rem; color: var(--muted); text-align: left; }
+/* In the lists of missed cards, a card is followed by a note ("You chose …"): it must not fill the row. */
+.study-missed .card { height: auto; }
