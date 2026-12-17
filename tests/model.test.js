@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 import { HOUR } from '../js/config.js';
 import {
   FILTER_GROUPS, GROUP_BY_KEY, NO_HISTORY, SORTS, buildItems, buildStatsMap, compactStat, compactSubject,
-  emptyFilters, exportFileName, exportText, filterItems, formatAverage, formatDuration, isLeech, japaneseInfo, matchesGroup, matchesMistake,
+  emptyFilters, exportFileName, exportText, filterItems, kakehashiUrl, formatAverage, formatDuration, isLeech, japaneseInfo, matchesGroup, matchesMistake,
   migrateFilters, normalizeAudios, normalizeReadings, pickChoices, projectionText, restoreFilters, shuffle,
   sortComparator,
 } from '../js/model.js';
@@ -420,5 +420,21 @@ describe('exportText', () => {
   });
   it('names the file with the local date', () => {
     assert.equal(exportFileName(new Date(2026, 11, 7)), 'wanikani-2026-12-07.txt');
+  });
+});
+
+// ---------- Kakehashi links ----------
+describe('kakehashiUrl', () => {
+  const base = 'https://menhiru.com/japanese/kakehashi/search';
+  it('opens the kanji page of a kanji, and of a radical that has a character', () => {
+    assert.equal(kakehashiUrl(item({ glyph: '絡' })), `${base}?k=%E7%B5%A1`);
+    assert.equal(kakehashiUrl(item({ type: 'radical', glyph: '口' })), `${base}?k=%E5%8F%A3`);
+  });
+  it('searches a word, without the tilde of affixes', () => {
+    assert.equal(kakehashiUrl(item({ type: 'vocabulary', glyph: '補う' })), `${base}?q=%E8%A3%9C%E3%81%86`);
+    assert.equal(kakehashiUrl(item({ type: 'vocabulary', glyph: '〜円' })), `${base}?q=%E5%86%86`);
+  });
+  it('has no link for a radical that only has an image', () => {
+    assert.equal(kakehashiUrl(item({ type: 'radical', glyph: null, image: 'r.svg' })), null);
   });
 });

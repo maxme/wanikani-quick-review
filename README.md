@@ -19,6 +19,9 @@ API and never writes to it: your reviews and SRS progress are left untouched.
 - Vocabulary audio (WaniKani's recordings) plays when a card is revealed (can be turned off), with buttons to replay
   it and switch voice actor. Kanji have no recording on WaniKani, so they have no audio.
 - Each card shows its level, JLPT level, SRS stage and, once missed, its number of misses and overall % correct.
+- **Dictionary link**: the book icon on each card opens the item in the [Kakehashi](https://menhiru.com/japanese/kakehashi/)
+  dictionary in a new tab: the kanji page for a kanji (meanings, readings, stroke order), the dictionary entry for a word.
+  Radicals that only have an image have none.
 - **Look-alike kanji**: a revealed kanji lists the kanji WaniKani says look like it, with their meaning
   (絡: *looks like 格 Status · 結 Bind · 続 Continue…*), to tell apart the ones you confuse.
 - Compact view, one to three columns depending on the screen, light and dark themes, 1,000 items per page.
@@ -73,6 +76,7 @@ browser. Audio needs a network.
 - Your **data** (subjects, assignments, review statistics) is cached in your browser (IndexedDB and `localStorage`),
   so later visits only ask WaniKani for what changed since the last one, usually three small requests.
   *Sign out* clears this cache too.
+- The dictionary links only send the kanji or word you open to menhiru.com, when you click them.
 - The service worker only caches the site's own files and the font; it never sees the API requests.
 - No analytics, no tracking, no server of its own. Besides the WaniKani API, the page loads the Noto Sans JP font from
   Google Fonts and its own static files from GitHub Pages; audio files and radical images come from WaniKani

@@ -908,3 +908,22 @@ body.compact .similar-line { display: none; }
 .quiz-chose { margin: 0.2rem 0 0.4rem; font-size: 0.85rem; color: var(--muted); text-align: left; }
 /* In the lists of missed cards, a card is followed by a note ("You chose …"): it must not fill the row. */
 .study-missed .card { height: auto; }
+
+/* ---------- Dictionary link (Kakehashi), at the end of the meta line ---------- */
+.meta-row { display: flex; align-items: center; gap: 0.4rem; min-width: 0; }
+.meta-row .meta { flex: 1; min-width: 0; }
+.dict-link {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin: -0.3rem -0.35rem -0.3rem 0;
+  border-radius: 50%;
+  color: var(--muted);
+}
+.dict-link:hover, .dict-link:focus-visible { color: var(--type-color, var(--accent)); background: var(--bg); }
+/* Compact view: no meta line, the dictionary link sits in the top-right corner of the card. */
+body.compact .card-body { position: relative; padding-right: 2rem; }
+body.compact .meta-row { position: absolute; top: 50%; right: 0.55rem; transform: translateY(-50%); }

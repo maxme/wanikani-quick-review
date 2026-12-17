@@ -455,3 +455,13 @@ export function exportFileName(date = new Date()) {
   const pad = (n) => String(n).padStart(2, '0');
   return `wanikani-${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}.txt`;
 }
+
+// ---------- Kakehashi dictionary (menhiru.com) ----------
+// A kanji (and a radical that has a character) opens its kanji page (meanings, readings, stroke order);
+// a word opens the dictionary search for it, which shows its entry. Radicals that only have an image: none.
+const KAKEHASHI = 'https://menhiru.com/japanese/kakehashi/search';
+export function kakehashiUrl(item) {
+  if (!item.glyph) return null;
+  if (item.type === 'vocabulary') return `${KAKEHASHI}?${new URLSearchParams({ q: stripTilde(item.glyph) })}`;
+  return `${KAKEHASHI}?${new URLSearchParams({ k: item.glyph })}`;
+}
