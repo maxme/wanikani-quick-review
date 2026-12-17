@@ -16,6 +16,8 @@ export const els = {
   levelMin: $('#level-min'),
   levelMax: $('#level-max'),
   filterGroups: $('#filter-groups'),
+  quickRow: $('.quick-row'),
+  quickTypes: $('#quick-types'),
   quickMistakes: $('#quick-mistakes'),
   quickJlpt: $('#quick-jlpt'),
   clearFilters: $('#clear-filters'),

@@ -197,6 +197,8 @@ export const FILTER_GROUPS = [
   {
     key: 'types', label: 'Type', summary: (labels) => labels.join(', '),
     options: [['radical', 'Radicals'], ['kanji', 'Kanji'], ['vocabulary', 'Vocabulary']],
+    // Shorter labels for the quick filters above the list.
+    quickLabels: { vocabulary: 'Vocab' },
     test: (item, v) => item.type === v,
   },
   {

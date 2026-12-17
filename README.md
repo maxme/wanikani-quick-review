@@ -43,7 +43,7 @@ constraint, and each chip shows how many items it would match. The groups:
 | School grade | Grade 1 to 6, secondary school, jinmeiyō, not jōyō (for a word: its hardest kanji) |
 | Word type | Nouns, verbs (godan, ichidan, する, transitive, intransitive), adjectives, adverbs, counters… |
 
-The mistake and JLPT chips also sit above the list. JLPT, frequency, grade and word type leave radicals out.
+The type, mistake and JLPT chips also sit above the list: on several lines on wider screens, on one line that scrolls sideways (finger or mouse wheel) on phones. JLPT, frequency, grade and word type leave radicals out.
 
 **Order**: level (WaniKani order), most misses, hardest (leech score), recently missed, JLPT, frequency, SRS stage,
 next review or random, and a button to reverse it.

@@ -305,9 +305,20 @@ button:disabled { opacity: 0.5; cursor: progress; }
 
 .quick-group { display: flex; gap: 0.4rem; flex: none; }
 
-#quick-jlpt {
+#quick-mistakes, #quick-jlpt {
   padding-left: 0.6rem;
   border-left: 1px solid var(--border);
+}
+
+/* A fade at the edge where more chips are hidden (set by the script when the row scrolls). */
+.quick-row.fade-end { mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent); }
+.quick-row.fade-start { mask-image: linear-gradient(to right, transparent, #000 2.5rem); }
+.quick-row.fade-start.fade-end { mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent); }
+
+/* Wider screens: every quick filter is visible, on as many lines as needed. */
+@media (min-width: 700px) {
+  .quick-row { flex-wrap: wrap; overflow-x: visible; row-gap: 0.4rem; mask-image: none !important; }
+  .quick-group { flex-wrap: wrap; row-gap: 0.4rem; }
 }
 
 .quick-row .quick { flex: none; font-size: 0.8rem; padding: 0.2rem 0.6rem; }

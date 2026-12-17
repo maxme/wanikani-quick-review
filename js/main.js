@@ -249,9 +249,10 @@ function toggleChip(group, value) {
 
 // Chips of one group. counts: Map value -> number of items this chip matches within the other groups,
 // or undefined before the data is loaded.
-function buildChips(group, counts) {
+function buildChips(group, counts, { quick = false } = {}) {
   const selected = state.filters[group.key];
-  return group.options.map(([value, label]) => {
+  return group.options.map(([value, fullLabel]) => {
+    const label = (quick && group.quickLabels?.[value]) || fullLabel;
     const on = selected.has(value);
     const count = counts?.get(value);
     const button = el('button', {
@@ -281,8 +282,19 @@ function renderChips(counts) {
   for (const group of FILTER_GROUPS) {
     groupRows.get(group.key).replaceChildren(...buildChips(group, counts?.get(group.key)));
   }
-  els.quickMistakes.replaceChildren(...buildChips(GROUP_BY_KEY.mistakes, counts?.get('mistakes')));
-  els.quickJlpt.replaceChildren(...buildChips(GROUP_BY_KEY.jlpt, counts?.get('jlpt')));
+  // Quick filters above the list: the same chips as the panel, for the groups used most.
+  const quick = [[els.quickTypes, 'types'], [els.quickMistakes, 'mistakes'], [els.quickJlpt, 'jlpt']];
+  for (const [row, key] of quick) row.replaceChildren(...buildChips(GROUP_BY_KEY[key], counts?.get(key), { quick: true }));
+  // After layout: the list (and this row) may only just have been shown.
+  requestAnimationFrame(updateQuickRowFade);
+}
+
+// When the quick filters scroll sideways (phones), a fade at an edge shows that more chips are there.
+function updateQuickRowFade() {
+  const row = els.quickRow;
+  const more = row.scrollWidth - row.clientWidth;
+  row.classList.toggle('fade-end', more > 1 && row.scrollLeft < more - 1);
+  row.classList.toggle('fade-start', row.scrollLeft > 1);
 }
 
 function applyFilters({ keepPage = false } = {}) {
@@ -438,6 +450,16 @@ els.clearFilters.addEventListener('click', () => {
 });
 
 els.autoplay.addEventListener('change', savePrefs);
+
+// The quick filters scroll sideways when they do not fit: a mouse wheel scrolls them too.
+els.quickRow.addEventListener('scroll', updateQuickRowFade, { passive: true });
+window.addEventListener('resize', updateQuickRowFade);
+els.quickRow.addEventListener('wheel', (e) => {
+  const row = els.quickRow;
+  if (row.scrollWidth <= row.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  e.preventDefault();
+  row.scrollLeft += e.deltaY;
+}, { passive: false });
 els.studyTimed.addEventListener('click', toggleTimed);
 
 const goToPage = (delta) => {
