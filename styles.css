@@ -192,7 +192,7 @@ button.ghost {
 
 button.small { font-size: 0.85rem; padding: 0.3rem 0.7rem; }
 
-/* Round icon buttons (theme, shuffle, show/hide all, density). */
+/* Round icon buttons (theme, order, shuffle, show/hide all, more). */
 .icon-btn {
   display: inline-flex;
   align-items: center;

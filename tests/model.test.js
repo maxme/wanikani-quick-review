@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 import { HOUR } from '../js/config.js';
 import {
   FILTER_GROUPS, GROUP_BY_KEY, NO_HISTORY, SORTS, buildItems, buildStatsMap, compactStat, compactSubject,
-  emptyFilters, filterItems, formatAverage, formatDuration, isLeech, japaneseInfo, matchesGroup, matchesMistake,
+  emptyFilters, exportFileName, exportText, filterItems, formatAverage, formatDuration, isLeech, japaneseInfo, matchesGroup, matchesMistake,
   migrateFilters, normalizeAudios, normalizeReadings, pickChoices, projectionText, restoreFilters, shuffle,
   sortComparator,
 } from '../js/model.js';
@@ -399,5 +399,26 @@ describe('time formatting', () => {
   it('projectionText applies the average to the cards left', () => {
     assert.equal(projectionText(60_000, 10, 20), 'about 2 min 00 s at this pace');
     assert.equal(projectionText(0, 0, 20), '');
+  });
+});
+
+// ---------- Text export ----------
+describe('exportText', () => {
+  it('writes one "Japanese: meanings" line per item, in the given order, primary meaning first', () => {
+    const items = [
+      item({ type: 'vocabulary', glyph: '要点', meanings: [{ text: 'Main Point', primary: true }, { text: 'Gist', primary: false }] }),
+      item({ glyph: '一', meanings: [{ text: 'One', primary: true }] }),
+    ];
+    assert.deepEqual(exportText(items), { text: '要点: Main Point, Gist\n一: One\n', count: 2, skipped: 0 });
+  });
+  it('leaves out radicals that only have an image', () => {
+    const items = [item({ type: 'radical', glyph: null, image: 'r.svg' }), item({ type: 'radical', glyph: '口', meanings: [{ text: 'Mouth', primary: true }] })];
+    assert.deepEqual(exportText(items), { text: '口: Mouth\n', count: 1, skipped: 1 });
+  });
+  it('gives an empty text for an empty list', () => {
+    assert.deepEqual(exportText([]), { text: '', count: 0, skipped: 0 });
+  });
+  it('names the file with the local date', () => {
+    assert.equal(exportFileName(new Date(2026, 11, 7)), 'wanikani-2026-12-07.txt');
   });
 });

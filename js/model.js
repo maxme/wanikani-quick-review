@@ -431,3 +431,25 @@ export function pickChoices(target, pool, byId, { count = 4, random = Math.rando
   }
   return shuffle([target, ...picked], random);
 }
+
+// ---------- Text export ----------
+// One line per item, in the order given: "Japanese: meanings" (primary meaning first, then the others).
+// Radicals that only have an image have no text to write: they are left out and counted in skipped.
+export function exportText(items) {
+  const lines = [];
+  let skipped = 0;
+  for (const item of items) {
+    if (!item.glyph) {
+      skipped += 1;
+      continue;
+    }
+    lines.push(`${item.glyph}: ${item.meanings.map((m) => m.text).join(', ')}`);
+  }
+  return { text: lines.length ? `${lines.join('\n')}\n` : '', count: lines.length, skipped };
+}
+
+// A file name for the export: "wanikani-<date>.txt", with the local date.
+export function exportFileName(date = new Date()) {
+  const pad = (n) => String(n).padStart(2, '0');
+  return `wanikani-${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}.txt`;
+}

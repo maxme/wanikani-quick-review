@@ -32,7 +32,7 @@ export const els = {
   pageLabel: $('#page-label'),
   shuffle: $('#shuffle'),
   toggleAll: $('#toggle-all'),
-  density: $('#density'),
+  more: $('#more'),
   revealedBar: $('#revealed-bar'),
   study: $('#study'),
   studyView: $('#study-view'),

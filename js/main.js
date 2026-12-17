@@ -7,7 +7,7 @@ import { syncCollection, syncStats, loadJapaneseData } from './api.js';
 import { answerContent, buildGlyphTile, buildMeta } from './cards.js';
 import {
   FILTER_GROUPS, GROUP_BY_KEY, SORTS, buildItems, buildStatsMap, compactAssignment, compactSubject, emptyFilters,
-  filterItems, restoreFilters, shuffle, sortComparator,
+  exportFileName, exportText, filterItems, restoreFilters, shuffle, sortComparator,
 } from './model.js';
 import { isQuizOpen, quizKey, startQuiz } from './quiz.js';
 import { dbClear, loadPrefs, loadStatsCache, readCollection, storageGet, storageRemove, storageSet } from './storage.js';
@@ -74,9 +74,24 @@ function restorePrefs() {
 
 function setCompact(on) {
   document.body.classList.toggle('compact', on);
-  els.density.setAttribute('aria-pressed', String(on));
-  els.density.title = on ? 'Comfortable view' : 'Compact view';
-  els.density.setAttribute('aria-label', els.density.title);
+}
+
+// ---------- Export ----------
+// Downloads the current view (filters and order applied, every page) as a text file: "Japanese: meanings".
+function exportView() {
+  const { text, count, skipped } = exportText(state.view);
+  if (!count) {
+    setMessage('Nothing to export: no item in the list has Japanese text.', true);
+    return;
+  }
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+  const link = el('a', { href: url, download: exportFileName() });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const note = skipped ? ` (${skipped} radical${skipped > 1 ? 's' : ''} without characters left out)` : '';
+  setMessage(`Exported ${count.toLocaleString('en-US')} item${count > 1 ? 's' : ''}${note}.`);
 }
 
 // ---------- Order ----------
@@ -464,9 +479,24 @@ els.sort.addEventListener('change', () => {
 els.toggleAll.addEventListener('click', () => {
   setAllRevealed(!(state.view.length && state.view.every((item) => state.revealed.has(item.id))));
 });
-els.density.addEventListener('click', () => {
-  setCompact(!document.body.classList.contains('compact'));
-  savePrefs();
+// More: compact view and export, in a menu to keep the toolbar on one line on phones.
+els.more.addEventListener('click', () => {
+  const compact = document.body.classList.contains('compact');
+  showMenu(els.more, [
+    {
+      label: compact ? 'Comfortable view' : 'Compact view',
+      hint: compact ? 'Back to the full cards' : 'One short row per card',
+      action: () => {
+        setCompact(!compact);
+        savePrefs();
+      },
+    },
+    {
+      label: 'Export list as text',
+      hint: `${state.view.length.toLocaleString('en-US')} items, in this order: “Japanese: meaning”`,
+      action: exportView,
+    },
+  ]);
 });
 // Two ways to go through the list: Japanese → meaning (study) or meaning → Japanese (recall quiz).
 els.study.addEventListener('click', () => showMenu(els.study, [

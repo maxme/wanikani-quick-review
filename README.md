@@ -22,6 +22,9 @@ API and never writes to it: your reviews and SRS progress are left untouched.
 - **Look-alike kanji**: a revealed kanji lists the kanji WaniKani says look like it, with their meaning
   (絡: *looks like 格 Status · 結 Bind · 続 Continue…*), to tell apart the ones you confuse.
 - Compact view, one to three columns depending on the screen, light and dark themes, 1,000 items per page.
+- **Export** (*⋯ → Export list as text*): downloads the current list, with its filters and order, as a text file with
+  one `Japanese: meanings` line per item (`絡: Entangle, Coil Around, Entwine`). Every page is included; radicals that
+  only have an image are left out. The compact view is in the same *⋯* menu.
 - Keyboard: ↑/↓ (or k/j) to move between cards, Space or Enter to reveal.
 
 **Filters**: every filter is a group of chips that applies at once.
